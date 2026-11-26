@@ -87,11 +87,26 @@ sync_display() {
 
 creds_for() { if [ "$1" = "$(cur)" ]; then active_creds; else slot_creds $1; fi; }
 
+# One line per account: a bar of what is LEFT in each window, % left, and time until it resets
 usage_line() {
-  api_get "$1" usage | jq -r '
-    def t: if . then sub("(\\.[0-9]+)?(\\+00:00|Z)$"; "") | strptime("%Y-%m-%dT%H:%M:%S") | mktime | strflocaltime("%d/%m %H:%M") else "-" end;
-    def u: if . then "\(.utilization | floor)% (reset \(.resets_at | t))" else "-" end;
-    "5h: \(.five_hour | u)   week: \(.seven_day | u)"' 2>/dev/null || echo "usage unavailable"
+  local color=false; [ -t 1 ] && [ -z "$NO_COLOR" ] && color=true
+  api_get "$1" usage | jq -r --argjson color $color '
+    def secs: sub("(\\.[0-9]+)?(\\+00:00|Z)$"; "") | strptime("%Y-%m-%dT%H:%M:%S") | mktime;
+    def dur: if . == null then "-" else ((secs - now) | floor) as $s
+      | if $s <= 0 then "now"
+        elif $s >= 86400 then "\($s / 86400 | floor)d \($s % 86400 / 3600 | floor)h"
+        elif $s >= 3600 then "\($s / 3600 | floor)h \($s % 3600 / 60 | floor)m"
+        else "\([($s / 60 | floor), 1] | max)m" end end;
+    def lpad($n): tostring | (" " * ([$n - length, 0] | max)) + .;
+    def rpad($n): tostring | . + (" " * ([$n - length, 0] | max));
+    def paint($left): if $color | not then . else
+      (if $left > 50 then "32" elif $left > 20 then "33" else "31" end) as $c | "\u001b[\($c)m\(.)\u001b[0m" end;
+    def w($label): if . == null then "\($label) -" else
+      ([100 - .utilization, 0] | max | floor) as $left
+      | ($left / 10 | round) as $n
+      | "\($label) " + ((("█" * $n) + ("░" * (10 - $n))) | paint($left))
+        + " " + ("\($left)%" | lpad(4) | paint($left)) + " left · " + (.resets_at | dur | rpad(7)) end;
+    "\(.five_hour | w("5h"))   \(.seven_day | w("week"))" | sub(" +$"; "")' 2>/dev/null || echo "usage unavailable"
 }
 
 show_one() { # $1 slot name

@@ -4,13 +4,15 @@ Switch [Claude Code](https://claude.com/claude-code) between several Claude acco
 
 ```
 $ claude-acc
-* personal     me@example.com            5h: 4% (reset 17/11 23:29)   week: 32% (reset 23/11 04:59)
-  work         me@company.com            5h: 2% (reset 18/11 01:19)   week: 59% (reset 21/11 02:59)
+* personal     me@example.com            5h ███░░░░░░░  25% left · 2h 52m    week ░░░░░░░░░░   4% left · 1d 4h
+  work         me@company.com            5h ██████████ 100% left · -         week ███░░░░░░░  30% left · 3d 6h
 
 $ claude-acc use work
 Switched to work (reload the VSCode window to refresh the account shown there)
-* work         me@company.com            5h: 2% (reset 18/11 01:19)   week: 59% (reset 21/11 02:59)
+* work         me@company.com            5h ██████████ 100% left · -         week ███░░░░░░░  30% left · 3d 6h
 ```
+
+Bars show what is **left** in the 5-hour and weekly windows (green above 50%, yellow above 20%, red below; set `NO_COLOR=1` to turn colors off), followed by the time until that window resets. `-` means the window has not started yet.
 
 You log in to each account once. After that, switching is one command, and a Claude Code session that is already running (terminal or VSCode extension) keeps going on the new account with its conversation intact.
 
