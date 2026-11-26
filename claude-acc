@@ -92,7 +92,7 @@ usage_line() {
   local color=false; [ -t 1 ] && [ -z "$NO_COLOR" ] && color=true
   api_get "$1" usage | jq -r --argjson color $color '
     def secs: sub("(\\.[0-9]+)?(\\+00:00|Z)$"; "") | strptime("%Y-%m-%dT%H:%M:%S") | mktime;
-    def dur: if . == null then "-" else ((secs - now) | floor) as $s
+    def dur: if . == null then "not started" else ((secs - now) | floor) as $s
       | if $s <= 0 then "now"
         elif $s >= 86400 then "\($s / 86400 | floor)d \($s % 86400 / 3600 | floor)h"
         elif $s >= 3600 then "\($s / 3600 | floor)h \($s % 3600 / 60 | floor)m"
@@ -105,7 +105,7 @@ usage_line() {
       ([100 - .utilization, 0] | max | floor) as $left
       | ($left / 10 | round) as $n
       | "\($label) " + ((("█" * $n) + ("░" * (10 - $n))) | paint($left))
-        + " " + ("\($left)%" | lpad(4) | paint($left)) + " left · " + (.resets_at | dur | rpad(7)) end;
+        + " " + ("\($left)%" | lpad(4) | paint($left)) + " left · " + (.resets_at | dur | rpad(11)) end;
     "\(.five_hour | w("5h"))   \(.seven_day | w("week"))" | sub(" +$"; "")' 2>/dev/null || echo "usage unavailable"
 }
 
