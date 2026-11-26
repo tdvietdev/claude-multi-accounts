@@ -87,7 +87,7 @@ sync_display() {
 
 creds_for() { if [ "$1" = "$(cur)" ]; then active_creds; else slot_creds $1; fi; }
 
-# One line per account: a bar of what is LEFT in each window, % left, and time until it resets
+# One line per account: a bar of what is USED in each window, % used, and time until it resets
 usage_line() {
   local color=false; [ -t 1 ] && [ -z "$NO_COLOR" ] && color=true
   api_get "$1" usage | jq -r --argjson color $color '
@@ -99,13 +99,13 @@ usage_line() {
         else "\([($s / 60 | floor), 1] | max)m" end end;
     def lpad($n): tostring | (" " * ([$n - length, 0] | max)) + .;
     def rpad($n): tostring | . + (" " * ([$n - length, 0] | max));
-    def paint($left): if $color | not then . else
-      (if $left > 50 then "32" elif $left > 20 then "33" else "31" end) as $c | "\u001b[\($c)m\(.)\u001b[0m" end;
+    def paint($used): if $color | not then . else
+      (if $used < 50 then "32" elif $used < 80 then "33" else "31" end) as $c | "\u001b[\($c)m\(.)\u001b[0m" end;
     def w($label): if . == null then "\($label) -" else
-      ([100 - .utilization, 0] | max | floor) as $left
-      | ($left / 10 | round) as $n
-      | "\($label) " + ((("█" * $n) + ("░" * (10 - $n))) | paint($left))
-        + " " + ("\($left)%" | lpad(4) | paint($left)) + " left · " + (.resets_at | dur | rpad(11)) end;
+      ([[.utilization, 0] | max, 100] | min | floor) as $used
+      | ($used / 10 | round) as $n
+      | "\($label) " + ((("█" * $n) + ("░" * (10 - $n))) | paint($used))
+        + " " + ("\($used)%" | lpad(4) | paint($used)) + " used · " + (.resets_at | dur | rpad(11)) end;
     "\(.five_hour | w("5h"))   \(.seven_day | w("week"))" | sub(" +$"; "")' 2>/dev/null || echo "usage unavailable"
 }
 

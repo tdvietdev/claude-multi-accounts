@@ -4,15 +4,15 @@ Switch [Claude Code](https://claude.com/claude-code) between several Claude acco
 
 ```
 $ claude-acc
-* personal     me@example.com            5h ███░░░░░░░  25% left · 2h 52m        week ░░░░░░░░░░   4% left · 1d 4h
-  work         me@company.com            5h ██████████ 100% left · not started   week ███░░░░░░░  30% left · 3d 6h
+* personal     me@example.com            5h ████████░░  75% used · 2h 52m        week ██████████  96% used · 1d 4h
+  work         me@company.com            5h ░░░░░░░░░░   0% used · not started   week ███████░░░  70% used · 3d 6h
 
 $ claude-acc use work
 Switched to work (reload the VSCode window to refresh the account shown there)
-* work         me@company.com            5h ██████████ 100% left · not started   week ███░░░░░░░  30% left · 3d 6h
+* work         me@company.com            5h ░░░░░░░░░░   0% used · not started   week ███████░░░  70% used · 3d 6h
 ```
 
-Bars show what is **left** in the 5-hour and weekly windows (green above 50%, yellow above 20%, red below; set `NO_COLOR=1` to turn colors off), followed by the time until that window resets. `not started` means the window has not started yet: the 5-hour window starts with your first message and resets 5 hours later.
+Bars show how much of the 5-hour and weekly limits is **used**, like Claude's own usage page (green below 50%, yellow below 80%, red from 80%; set `NO_COLOR=1` to turn colors off), followed by the time until that window resets. `not started` means the window has not started yet: the 5-hour window starts with your first message and resets 5 hours later.
 
 You log in to each account once. After that, switching is one command, and a Claude Code session that is already running (terminal or VSCode extension) keeps going on the new account with its conversation intact.
 
